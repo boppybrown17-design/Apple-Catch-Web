@@ -23,9 +23,21 @@
       display: grid;
       place-items: center;
       padding: 24px 16px;
-      background:
-        radial-gradient(ellipse at 50% 0%, #28563a 0%, transparent 58%),
-        #102c22;
+      background: radial-gradient(ellipse at 50% 0%, #28563a 0%, transparent 58%), #102c22;
+    }
+
+    body::after {
+      background-image: url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgODAgNTYiIHdpZHRoPSIxNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgb3BhY2l0eT0iMC4yNSI+PHBhdGggZD0iTTI2IDM2IEwzNyAxNSBMNDYgMzYgWiBNMjQgMTQgTDQ2IDM5IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMGJjZDQiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48dGV4dCB4PSI0MCIgeT0iNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iNiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzAwYmNkNCI+TWFkZSB3aXRoIENvZGVQZW48L3RleHQ+PC9zdmc+");
+      background-repeat: no-repeat;
+      background-size: contain;
+      content: "";
+      height: 98px;
+      pointer-events: none;
+      position: fixed;
+      right: 12px;
+      top: 8px;
+      width: 140px;
+      z-index: 2;
     }
 
     main {
@@ -135,10 +147,10 @@
 
   <script>
     "use strict";
-
     const canvas = document.querySelector("#game");
     const context = canvas.getContext("2d");
     const restartButton = document.querySelector("#restart");
+
     const images = {
       apple: new Image(),
       bowl: new Image(),
@@ -151,6 +163,7 @@
     const keys = new Set();
     const player = { x: 400, y: 530 };
     const hazard = { x: 400, y: 0, type: "apple" };
+
     let score = 0;
     let lives = 3;
     let gameOver = false;
@@ -161,8 +174,14 @@
       if (image.complete && image.naturalWidth) {
         context.drawImage(
           image,
-          crop.x, crop.y, crop.width, crop.height,
-          x - width / 2, y - height / 2, width, height
+          crop.x,
+          crop.y,
+          crop.width,
+          crop.height,
+          x - width / 2,
+          y - height / 2,
+          width,
+          height
         );
       }
     }
@@ -187,19 +206,19 @@
       context.font = "bold 25px system-ui, sans-serif";
       context.textAlign = "left";
       context.fillText(`Score: ${score}`, 20, 38);
+
       context.fillStyle = "#ffe28a";
       context.fillText(`Best: ${highScore}`, 20, 74);
+
       context.fillStyle = "#fff8df";
       context.fillText(`Lives: ${"♥".repeat(lives)}`, 20, 110);
 
-      drawSprite(images.bowl, { x: 500, y: 240, width: 200, height: 100 },
-        player.x, player.y, 112, 56);
+      drawSprite(images.bowl, { x: 500, y: 240, width: 200, height: 100 }, player.x, player.y, 112, 56);
+
       if (hazard.type === "apple") {
-        drawSprite(images.apple, { x: 780, y: 305, width: 190, height: 155 },
-          hazard.x, hazard.y, 50, 42);
+        drawSprite(images.apple, { x: 780, y: 305, width: 190, height: 155 }, hazard.x, hazard.y, 50, 42);
       } else {
-        drawSprite(images.coconut, { x: 0, y: 0, width: 156, height: 156 },
-          hazard.x, hazard.y, 46, 46);
+        drawSprite(images.coconut, { x: 0, y: 0, width: 156, height: 156 }, hazard.x, hazard.y, 46, 46);
       }
 
       if (gameOver) {
@@ -209,9 +228,11 @@
         context.fillStyle = "#ff8980";
         context.font = "bold 62px system-ui, sans-serif";
         context.fillText("GAME OVER", 400, 245);
+
         context.fillStyle = "#fff8df";
         context.font = "32px system-ui, sans-serif";
         context.fillText(`Final score: ${score}`, 400, 310);
+
         context.fillStyle = "#ffe28a";
         context.fillText(`Best score: ${highScore}`, 400, 360);
       }
@@ -238,14 +259,14 @@
       if (keys.has("ArrowLeft") || keys.has("a")) player.x -= 480 * deltaSeconds;
       if (keys.has("ArrowRight") || keys.has("d")) player.x += 480 * deltaSeconds;
       player.x = Math.max(50, Math.min(750, player.x));
+
       hazard.y += (hazard.type === "apple" ? 300 : 420) * deltaSeconds;
 
       if (hazard.y > 600) {
         if (hazard.type === "apple") lives -= 1;
         if (lives <= 0) finishGame();
         else spawnNext();
-      } else if (hazard.y > 480 && hazard.y < 550
-        && Math.abs(hazard.x - player.x) < 90) {
+      } else if (hazard.y > 480 && hazard.y < 550 && Math.abs(hazard.x - player.x) < 90) {
         if (hazard.type === "apple") {
           score += 1;
           if (score > highScore) {
@@ -261,9 +282,7 @@
     }
 
     function frame(timestamp) {
-      const deltaSeconds = previousFrame
-        ? Math.min((timestamp - previousFrame) / 1000, 0.05)
-        : 0;
+      const deltaSeconds = previousFrame ? Math.min((timestamp - previousFrame) / 1000, 0.05) : 0;
       previousFrame = timestamp;
       update(deltaSeconds);
       draw();
@@ -281,13 +300,15 @@
 
     window.addEventListener("keydown", (event) => {
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-      if (["ArrowLeft", "ArrowRight", " "].includes(key)) event.preventDefault();
+      if (["ArrowLeft", "ArrowRight"].includes(key)) event.preventDefault();
       keys.add(key);
     });
+
     window.addEventListener("keyup", (event) => {
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
       keys.delete(key);
     });
+
     window.addEventListener("blur", () => keys.clear());
     restartButton.addEventListener("click", restart);
 
